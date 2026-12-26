@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Frosthold — Whiteout Survival</title>
+  <style>
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08151f;color:#eff8ff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif} 
+    :root{--ice:#82d5e8;--gold:#ffc66d;--panel:rgba(13,29,42,.94);--line:rgba(162,209,224,.16)}
+    button{font:inherit;color:inherit}.game{position:relative;width:100%;height:100%;min-height:600px;background:linear-gradient(#1d3b4d 0%,#6b92a1 56%,#dce6e5 100%);overflow:hidden}
+    .world{position:absolute;inset:0 0 0 0;overflow:hidden}.world:before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 50% 43%,rgba(255,255,255,.35),transparent 18%),linear-gradient(155deg,transparent 32%,rgba(255,255,255,.17) 33%,transparent 34%),linear-gradient(170deg,transparent 36%,rgba(23,57,67,.12) 37%,transparent 38%);animation:glow 7s ease-in-out infinite}@keyframes glow{50%{filter:brightness(1.08)}}
+    .snowfield{position:absolute;left:-5%;right:-5%;bottom:-12%;height:57%;background:linear-gradient(165deg,#eaf1ee 0%,#bdd1d2 70%,#9fbabc 100%);clip-path:polygon(0 45%,12% 39%,24% 48%,39% 32%,51% 43%,68% 28%,82% 40%,100% 30%,100% 100%,0 100%)}
+    .mountains{position:absolute;left:-5%;right:-5%;top:22%;height:40%;background:linear-gradient(145deg,transparent 0 15%,#466978 15.5% 35%,transparent 35.5%),linear-gradient(215deg,transparent 0 20%,#557985 20.5% 39%,transparent 39.5%),linear-gradient(145deg,transparent 0 43%,#78959c 43.5% 68%,transparent 68.5%),linear-gradient(215deg,transparent 0 48%,#6f9099 48.5% 70%,transparent 70.5%);opacity:.72}
+    .snow{position:absolute;inset:0;pointer-events:none}.flake{position:absolute;top:-20px;width:5px;height:5px;border-radius:50%;background:white;filter:blur(.4px);animation:snowfall linear infinite}@keyframes snowfall{to{transform:translate3d(var(--drift),110vh,0)}}
+    .camp{position:absolute;left:50%;top:59%;width:min(700px,64vw);height:250px;transform:translate(-50%,-50%)}
+    .building{position:absolute;cursor:pointer;transition:.18s filter,.18s transform;filter:drop-shadow(0 10px 8px rgba(5,20,25,.25)}.building:hover{filter:brightness(1.12) drop-shadow(0 14px 10px rgba(5,20,25,.3));transform:translateY(-3px)}
+    .hall{left:38%;bottom:18px;width:170px;height:130px}.hall .roof{position:absolute;left:-12px;top:-30px;width:194px;height:78px;background:#5d6d73;clip-path:polygon(50% 0,100% 72%,94% 100%,6% 100%,0 72%);border-radius:8px}.hall .wall{position:absolute;left:8px;bottom:0;width:154px;height:98px;background:linear-gradient(90deg,#9a7b5d,#c0a178 45%,#80664e);border:4px solid #6d5743}.hall .wall:after{content:"";position:absolute;left:54px;bottom:0;width:48px;height:72px;background:#2c3d41;border:5px solid #b49770;border-bottom:0;border-radius:25px 25px 0 0}.chimney{position:absolute;right:25px;top:-14px;width:20px;height:45px;background:#7b8584;border:3px solid #596768}.smoke{position:absolute;right:-7px;bottom:38px;width:16px;height:16px;border-radius:50%;background:rgba(226,238,238,.7);animation:smoke 3s infinite}@keyframes smoke{to{transform:translate(18px,-55px) scale(2);opacity:0}}
+    .heater{left:12%;bottom:32px;width:90px;height:100px}.heater .barrel{position:absolute;bottom:0;left:12px;width:66px;height:72px;border-radius:50% 50% 12px 12px;background:linear-gradient(90deg,#35484d,#73868a,#35484d);border:3px solid #27383c}.heater .barrel:before{content:"";position:absolute;left:20px;top:-30px;width:24px;height:36px;background:#465b60;border:3px solid #31474b}.heater .barrel:after{content:"";position:absolute;left:17px;top:17px;width:30px;height:30px;border-radius:50%;background:#ffb34e;box-shadow:0 0 18px 7px #ff7b35,inset 0 0 8px #fff2a8}
+    .warehouse{right:5%;bottom:28px;width:115px;height:105px}.warehouse .box{position:absolute;bottom:0;width:105px;height:78px;background:linear-gradient(135deg,#b09368,#80684c);border:4px solid #685840}.warehouse .box:before{content:"";position:absolute;left:10px;right:10px;top:10px;height:5px;background:#604e3a;box-shadow:0 22px #604e3a}.warehouse .roof{position:absolute;left:-8px;top:-10px;width:121px;height:35px;background:#62736f;clip-path:polygon(10% 0,90% 0,100% 100%,0 100%)}
+    .hut{right:26%;bottom:42px;width:80px;height:70px}.hut .hutwall{position:absolute;bottom:0;width:80px;height:48px;background:#9a7d5c;border:3px solid #735e48}.hut .hutroof{position:absolute;top:-18px;width:86px;height:42px;background:#d9e3df;clip-path:polygon(50% 0,100% 70%,94% 100%,6% 100%,0 70%)}
+    .logs{position:absolute;left:28%;bottom:38px;width:75px;height:30px}.log{position:absolute;width:70px;height:13px;border-radius:8px;background:#704a32;border:2px solid #4b3426}.log:nth-child(2){left:12px;top:12px}.log:nth-child(3){left:-5px;top:24px}
+    .topbar{position:absolute;z-index:20;left:0;right:0;top:0;height:72px;display:flex;align-items:center;padding:12px 20px;background:linear-gradient(180deg,rgba(8,21,31,.94),rgba(8,21,31,.7));border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+    .brand{width:210px}.brand h1{font-family:Georgia,serif;font-size:23px;margin:0;letter-spacing:1.5px}.brand small{color:#99beca;letter-spacing:2px;font-size:9px}.resources{display:flex;gap:8px}.res{height:46px;min-width:112px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(32,61,72,.62);display:flex;align-items:center;gap:9px}.res-icon{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}.res-icon.food{background:#d18d50}.res-icon.wood{background:#78674e}.res-icon.coal{background:#3c4a50}.res-icon.heat{background:#df6d3a}.res b{display:block;font-size:13px}.res span{display:block;color:#9fb8c1;font-size:9px}.storm{margin-left:auto;text-align:right}.storm strong{display:block;font-size:12px;color:#bed4da}.storm strong.warning{color:#ffc66d}.storm-meter{width:180px;height:5px;margin-top:7px;background:#29404a;border-radius:5px;overflow:hidden}.storm-meter i{display:block;height:100%;width:70%;background:linear-gradient(90deg,#63c8da,#e2f5f4);transition:.4s}
+    .leftpanel{position:absolute;z-index:15;left:18px;top:92px;width:226px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 35px rgba(6,18,24,.22);backdrop-filter:blur(10px)}.stats{padding:14px}.stats h3,.build h3{margin:0 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:#99beca}.statrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(162,209,224,.08);font-size:12px}.statrow:last-child{border:0}.statrow span:last-child{color:#dfeff1}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#72c989;margin-right:5px}.build{margin-top:10px;padding:14px}.build-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.build-btn{position:relative;height:70px;border:1px solid var(--line);border-radius:8px;background:rgba(38,66,76,.65);cursor:pointer;text-align:left;padding:8px;transition:.15s}.build-btn:hover{background:rgba(65,103,114,.75);border-color:#77b5c2}.build-btn:disabled{opacity:.38;cursor:not-allowed}.build-btn .icon{font-size:21px;display:block;margin-bottom:5px}.build-btn b{display:block;font-size:10px}.build-btn small{position:absolute;right:7px;bottom:7px;color:#ffc66d;font-size:9px}
+    .rightpanel{position:absolute;z-index:15;right:18px;top:92px;width:236px}.citizens{padding:14px}.citizen{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(162,209,224,.08)}.citizen:last-child{border:0}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9ebbc2,#4e6d77);border:2px solid #b7ccd0;font-size:19px}.citizen b{font-size:11px}.citizen small{display:block;color:#93adb5;margin-top:3px}.mood{font-size:10px;color:#72c989}.mood.bad{color:#ffb35a}
+    .bottom{position:absolute;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:9px}.action{height:46px;padding:0 18px;border:1px solid var(--line);border-radius:23px;background:rgba(13,29,42,.94);cursor:pointer;font-size:12px;backdrop-filter:blur(8px)}.action.primary{background:#d59d55;border-color:#e7bc79;color:#17212a;font-weight:800}.action:hover{filter:brightness(1.12)}
+    .toast{position:absolute;z-index:30;left:50%;top:86px;transform:translate(-50%,-20px);padding:10px 16px;border-radius:20px;background:rgba(10,28,38,.95);border:1px solid var(--line);font-size:12px;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .modal{position:absolute;z-index:40;inset:0;display:none;place-items:center;background:rgba(4,13,18,.7);backdrop-filter:blur(5px)}.modal.show{display:grid}.modal-card{width:min(420px,calc(100% - 40px));padding:22px;background:#102632;border:1px solid #3e626e;border-radius:12px;box-shadow:0 25px 70px rgba(0,0,0,.45)}.modal-card h2{margin:0 0 8px;font-family:Georgia,serif}.modal-card p{color:#adc4ca;font-size:13px;line-height:1.6}.modal-card button{width:100%;height:42px;border:0;border-radius:7px;background:#d59d55;color:#17212a;font-weight:800;cursor:pointer}
+    @media(max-width:900px){.leftpanel{width:190px}.rightpanel{display:none}.resources .res{min-width:85px;padding:7px}.brand{width:150px}.storm{display:none}.camp{width:600px}.build-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="game">
+  <div class="world"><div class="mountains"></div><div class="snowfield"></div><div class="snow" id="snow"></div>
+    <div class="camp">
+      <div class="building logs"><i class="log"></i><i class="log"></i><i class="log"></i></div>
+      <div class="building heater" data-tip="Furnace"><div class="barrel"></div></div>
+      <div class="building hall" data-tip="Survivor Hall"><div class="smoke"></div><div class="chimney"></div><div class="roof"></div><div class="wall"></div></div>
+      <div class="building hut" data-tip="Shelter"><div class="hutroof"></div><div class="hutwall"></div></div>
+      <div class="building warehouse" data-tip="Depot"><div class="roof"></div><div class="box"></div></div>
+    </div>
+  </div>
+  <header class="topbar">
+    <div class="brand"><h1>Frosthold</h1><small>SETTLEMENT 07</small></div>
+    <div class="resources">
+      <div class="res"><div class="res-icon food">●</div><div><b id="food">1,240</b><span>FOOD</span></div></div>
+      <div class="res"><div class="res-icon wood">◆</div><div><b id="wood">860</b><span>TIMBER</span></div></div>
+      <div class="res"><div class="res-icon coal">▰</div><div><b id="coal">520</b><span>COAL</span></div></div>
+      <div class="res"><div class="res-icon heat">♨</div><div><b id="heat">82%</b><span>HEAT</span></div></div>
+    </div>
+    <div class="storm"><strong id="stormName" class="warning">STORM IN 01:30</strong><div class="storm-meter"><i id="stormBar"></i></div></div>
+  </header>
+  <aside class="leftpanel">
+    <div class="panel stats"><h3>Settlement</h3><div class="statrow"><span>Population</span><span><b id="pop">148</b> / 180</span></div><div class="statrow"><span>Morale</span><span id="morale">Steady</span></div><div class="statrow"><span>Temperature</span><span id="temp">−28°C</span></div><div class="statrow"><span>Power</span><span><i class="status-dot"></i>Stable</span></div></div>
+    <div class="panel build"><h3>Construction</h3><div class="build-grid">
+      <button class="build-btn" data-build="hut" data-cost="80"><span class="icon">⌂</span><b>Shelter</b><small>80 wood</small></button>
+      <button class="build-btn" data-build="depot" data-cost="120"><span class="icon">▦</span><b>Depot</b><small>120 wood</small></button>
+      <button class="build-btn" data-build="heater" data-cost="90"><span class="icon">♨</span><b>Generator</b><small>90 coal</small></button>
+      <button class="build-btn" data-build="wall" data-cost="150"><span class="icon">▥</span><b>Wall</b><small>150 wood</small></button>
+    </div></div>
+  </aside>
+  <aside class="rightpanel"><div class="panel citizens"><h3 style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:#99beca">Survivors</h3>
+    <div class="citizen"><div class="avatar">👩🏻</div><div><b>Elsa Voss</b><small>Chief Engineer</small></div><span class="mood">Focused</span></div>
+    <div class="citizen"><div class="avatar">👨🏻</div><div><b>Markus Reed</b><small>Collector</small></div><span class="mood">Working</span></div>
+    <div class="citizen"><div class="avatar">👩🏼</div><div><b>Nora Chen</b><small>Doctor</small></div><span class="mood">Ready</span></div>
+  </div></aside>
+  <div class="bottom"><button class="action" id="collectBtn">+ Gather resources</button><button class="action primary" id="scoutBtn">Scout the wasteland</button></div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="modal-card"><h2 id="modalTitle">Storm approaching</h2><p id="modalText">Secure your settlement and prepare enough heat for the night.</p><button id="modalClose">Continue</button></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={food:1240,wood:860,coal:520,heat:82,pop:148,time:90,storm:true,score:0};
+for(let i=0;i<60;i++){const f=document.createElement('i');f.className='flake';f.style.left=Math.random()*100+'%';f.style.setProperty('--drift',(Math.random()*180-90)+'px');f.style.animationDuration=(4+Math.random()*7)+'s';f.style.animationDelay=-Math.random()*8+'s';f.style.opacity=.3+Math.random()*.7;f.style.width=f.style.height=(2+Math.random()*4)+'px';$('#snow').append(f)}
+function fmt(n){return n.toLocaleString('en-US')}function update(){ $('#food').textContent=fmt(state.food);$('#wood').textContent=fmt(state.wood);$('#coal').textContent=fmt(state.coal);$('#heat').textContent=state.heat+'%';$('#pop').textContent=state.pop;$('#temp').textContent=state.heat<35?'−41°C':state.heat<60?'−35°C':'−28°C';$('#morale').textContent=state.heat<35?'Tense':state.heat<60?'Watchful':'Steady';$('#stormName').textContent=state.storm?'STORM IN '+String(Math.floor(state.time/60)).padStart(2,'0')+':'+String(state.time%60).padStart(2,'0'):'STORM ACTIVE';$('#stormBar').style.width=Math.max(0,100-state.time/2)+'%';$$('.build-btn').forEach(b=>{const c=+b.dataset.cost;const type=b.dataset.build;b.disabled=(type==='heater'?state.coal:c>state.wood) && false})}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+$('#collectBtn').onclick=()=>{state.wood+=35;state.food+=18;state.coal+=12;state.score+=65;update();toast('Patrol returned: +35 timber, +18 food')};
+$('#scoutBtn').onclick=()=>{state.food+=90;state.coal+=60;state.pop+=2;state.score+=150;update();toast('Wasteland explored: 2 survivors found')};
+$$('.build-btn').forEach(b=>b.onclick=()=>{const c=+b.dataset.cost,type=b.dataset.build;if(type==='heater'){if(state.coal<c)return toast('Not enough coal');state.coal-=c;state.heat=Math.min(100,state.heat+10)}else{if(state.wood<c)return toast('Not enough timber');state.wood-=c;state.heat=Math.min(100,state.heat+(type==='wall'?4:7));state.pop+=type==='hut'?8:0}update();toast(type[0].toUpperCase()+type.slice(1)+' constructed');});
+$$('.building').forEach(el=>el.onclick=()=>toast(el.dataset.tip+' — operating normally'));
+setInterval(()=>{if(state.time>0){state.time--;if(state.time===0){state.storm=false;state.heat=Math.max(5,state.heat-18);$('#modalTitle').textContent='Whiteout hit the settlement';$('#modalText').textContent='Heat dropped during the storm. Add coal or rebuild your generator network to protect the survivors.';$('#modal').classList.add('show');state.time=120}}else{state.time=120;state.heat=Math.max(5,state.heat-4);state.food=Math.max(0,state.food-22)};state.coal=Math.max(0,state.coal-1);if(state.heat<25)state.pop=Math.max(0,state.pop-1);update()},1000);
+$('#modalClose').onclick=()=>$('#modal').classList.remove('show');
+update();
+</script>
+</body>
+</html>
